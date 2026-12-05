@@ -23,10 +23,10 @@
           ".",
           "--language",
           "ro",
-          "--omit-sdk",
           "daw_cluster"
         ],
-        "output": "dist/{id}@{version}.tgz"
+        "output": "dist/{id}@{version}.tgz",
+        "sdk": "oap-sdk"
       },
       "path": "apps/daw_cluster"
     }
