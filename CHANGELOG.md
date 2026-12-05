@@ -1,5 +1,12 @@
 # Changelog
 
+## DAW Cockpit 0.9.22 · clona Cockpit+
+- Aplicatie noua **DAW Cockpit** (`apps/daw_cockpit`): clona 1:1 a Cockpit+ de Hyperionism (github.com/Hyperionism/idrive7-cockpit-plus, GPL-3.0), acelasi cod si aceleasi dimensiuni: harta Waze/CarPlay FullView pe tot ceasul (1632x540 de la x 144, y 76), cu cadranele BMW originale deasupra si marginile estompate; viteza GPU, carduri de viraj, ora sosirii, widget dreapta, HUD.
+- In **romana** (implicit) si **engleza** (General, Limba). Nume si iconita DAW.
+- **Turn View**: cand Waze nu arata harta, camera din fata umple aceeasi fereastra FullView (setarea "Camera Turn View cand Waze nu arata harta", pornita implicit).
+- Are nevoie de cluster-render 2.9.9, waze-on-cluster 2.9.5 si cockpit-fullview 1.1.0 din sursa Hyperionism/idrive7-cockpit-plus (Releases) din Store.
+- Testele lui Cockpit+ ruleaza pe clona: `REQUIRE_DIST=1 node test/cockpit_tests.js` (33 trec).
+
 ## 0.28.0 · DAW Waze FULL, doar doua teme
 - Au ramas doar doua teme: **Original (cu beculete + logo DAW)** si tema noua **DAW Waze FULL (tot ceasul)**. Celelalte layout-uri (Craciun Rosu, hexagon, Waze FULL SCREEN vechi, iX3, nativa, DAW Craciun, calibrat, lat, fulgi) au fost scoase.
 - **DAW Waze FULL**: ca tema chinezeasca (Cockpit+ FullView), scrisa de la zero: harta Waze pe tot ceasul (1920x660, deasupra benzii de jos cu ora, autonomia si temperatura), iar cadranele DAW (viteza stanga 0-330, turatia dreapta, rama hexagonala, combustibil si ulei in colturi, viteza si treapta jos) sunt desenate peste harta, doar liniile si cifrele, cu o umbra usoara ca sa se citeasca peste strazi. Logo DAW sus la mijloc.

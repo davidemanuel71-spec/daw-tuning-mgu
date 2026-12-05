@@ -8,6 +8,12 @@ Teme pentru ceasul (clusterul) BMW iDrive 7 (MGU), instalate prin MGU Store.
 
 Pornit de la [bimmer-lab/apps](https://github.com/bimmer-lab/apps) (MIT). Nu are legatura cu BMW AG. Foloseste-l parcat sau pe cont propriu, cu avertismentele masinii vizibile.
 
+## DAW Cockpit (clona Cockpit+)
+
+Aplicatia **DAW Cockpit** din `apps/daw_cockpit` e clona 1:1 a lui [Cockpit+](https://github.com/Hyperionism/idrive7-cockpit-plus) (GPL-3.0, licenta e in folderul aplicatiei), in romana si engleza, cu logo DAW si camera Turn View in locul hartii cand Waze nu arata nimic.
+
+Instalare: in Store pastreaza sursa `Hyperionism/idrive7-cockpit-plus` (Releases), de acolo vin cluster-render 2.9.9, waze-on-cluster 2.9.5 si cockpit-fullview. Instaleaza **DAW Cockpit** din sursa asta si **Maps on cluster**, apoi reporneste iDrive (tine apasat butonul de volum ~30 s). Nu folosi DAW Cockpit si Cockpit+ (sau DAW Tuning Cluster) in acelasi timp.
+
 ## Instalare
 
 1. Ai deja MGU Store si `cluster-render` pe unitate (`cluster-render` vine din sursa `robertnisipeanu/idrive-apps`).
