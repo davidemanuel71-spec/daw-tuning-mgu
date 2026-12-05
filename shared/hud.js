@@ -2308,6 +2308,7 @@ class HudApp {
             c.uniform(ref, 'u_orange', [orange]);
             c.uniform(ref, 'u_dial', [w.dial[0] - w.x, w.dial[1] - w.y, w.dial[2], 0]);
             c.uniform(ref, 'u_dialAng', w.dialAng);
+            c.uniform(ref, 'u_over', [w.overlay === true ? 1 : 0]);
             c.uniform(ref, 'u_line', [w.line[0] - w.x, w.line[1] - w.x, w.line[2] - w.y, w.line[3] - w.x]);
             c.uniform(ref, 'u_hole', this._hole(w));
             c.uniform(ref, 'u_holeR', [this._holeRadius(w)]);

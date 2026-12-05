@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.28.0 · DAW Waze FULL, doar doua teme
+- Au ramas doar doua teme: **Original (cu beculete + logo DAW)** si tema noua **DAW Waze FULL (tot ceasul)**. Celelalte layout-uri (Craciun Rosu, hexagon, Waze FULL SCREEN vechi, iX3, nativa, DAW Craciun, calibrat, lat, fulgi) au fost scoase.
+- **DAW Waze FULL**: ca tema chinezeasca (Cockpit+ FullView), scrisa de la zero: harta Waze pe tot ceasul (1920x660, deasupra benzii de jos cu ora, autonomia si temperatura), iar cadranele DAW (viteza stanga 0-330, turatia dreapta, rama hexagonala, combustibil si ulei in colturi, viteza si treapta jos) sunt desenate peste harta, doar liniile si cifrele, cu o umbra usoara ca sa se citeasca peste strazi. Logo DAW sus la mijloc.
+- Cu **Turn View** pornit si fara harta Waze, camera umple aceeasi fereastra (tot ceasul); cand apare harta, trece pe Waze.
+- `shared/shaders.js` (dawview): `u_over`, modul "peste harta"; in layout `"overlay": true` pe widgetul mview.
+
 ## 0.26.0 · camera Turn View mare
 - Camera din Turn View umple acum fereastra hartii din tema (pe Waze FULL SCREEN: tot ceasul), nu doar centrul mic BMW de 1088x480. DAW tine harta "hosted" in fereastra si ii spune lui Turn View (fisierul de slot pe care il citeste pentru IterioDev cluster design) cand e randul camerei: fara harta Waze camera, cu harta Waze Waze.
 - Nevoie de Turn View 0.11.0 sau mai nou.

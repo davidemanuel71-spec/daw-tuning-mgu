@@ -2,7 +2,7 @@
   "id": "daw_cluster",
   "title": "DAW Tuning Cluster",
   "description": "DAW Tuning themes for the iDrive 7 instrument cluster: the DAW look in red, blue, green, violet and orange, three Christmas editions, and DAW Original (BMW's own cluster with just the DAW logo)",
-  "version": "0.27.2",
+  "version": "0.28.0",
   "vendor": "custom",
   "loggingId": "DAW1",
   "autostart": true,
@@ -131,40 +131,8 @@
           "Original (cu beculete + logo DAW)"
         ],
         [
-          "daw_o_fulgi",
-          "Original + fulgi"
-        ],
-        [
-          "daw_cr",
-          "Craciun Rosu (harta mare, fara brazi)"
-        ],
-        [
-          "daw_hex",
-          "Waze hexagon ca in poza"
-        ],
-        [
-          "daw_full",
-          "Waze FULL SCREEN (tot ceasul)"
-        ],
-        [
-          "daw_ix",
-          "Albastru ca in poza (iX3)"
-        ],
-        [
-          "daw_nativ",
-          "Harta nativa sigura (1088x480)"
-        ],
-        [
-          "daw_craciun",
-          "DAW Craciun (logo, brazi, fulgi)"
-        ],
-        [
-          "daw_cal",
-          "Waze calibrat (fara logo, fara patrat)"
-        ],
-        [
-          "daw_lat",
-          "Waze lat (fara patrate)"
+          "daw_waze",
+          "DAW Waze FULL (tot ceasul, merge si Turn View)"
         ]
       ]
     },
@@ -189,40 +157,8 @@
           "Original (cu beculete + logo DAW)"
         ],
         [
-          "daw_o_fulgi",
-          "Original + fulgi"
-        ],
-        [
-          "daw_cr",
-          "Craciun Rosu (harta mare, fara brazi)"
-        ],
-        [
-          "daw_hex",
-          "Waze hexagon ca in poza"
-        ],
-        [
-          "daw_full",
-          "Waze FULL SCREEN (tot ceasul)"
-        ],
-        [
-          "daw_ix",
-          "Albastru ca in poza (iX3)"
-        ],
-        [
-          "daw_nativ",
-          "Harta nativa sigura (1088x480)"
-        ],
-        [
-          "daw_craciun",
-          "DAW Craciun (logo, brazi, fulgi)"
-        ],
-        [
-          "daw_cal",
-          "Waze calibrat (fara logo, fara patrat)"
-        ],
-        [
-          "daw_lat",
-          "Waze lat (fara patrate)"
+          "daw_waze",
+          "DAW Waze FULL (tot ceasul, merge si Turn View)"
         ]
       ]
     },
@@ -241,40 +177,8 @@
           "Original (cu beculete + logo DAW)"
         ],
         [
-          "daw_o_fulgi",
-          "Original + fulgi"
-        ],
-        [
-          "daw_cr",
-          "Craciun Rosu (harta mare, fara brazi)"
-        ],
-        [
-          "daw_hex",
-          "Waze hexagon ca in poza"
-        ],
-        [
-          "daw_full",
-          "Waze FULL SCREEN (tot ceasul)"
-        ],
-        [
-          "daw_ix",
-          "Albastru ca in poza (iX3)"
-        ],
-        [
-          "daw_nativ",
-          "Harta nativa sigura (1088x480)"
-        ],
-        [
-          "daw_craciun",
-          "DAW Craciun (logo, brazi, fulgi)"
-        ],
-        [
-          "daw_cal",
-          "Waze calibrat (fara logo, fara patrat)"
-        ],
-        [
-          "daw_lat",
-          "Waze lat (fara patrate)"
+          "daw_waze",
+          "DAW Waze FULL (tot ceasul, merge si Turn View)"
         ]
       ]
     },
@@ -293,40 +197,8 @@
           "Original (cu beculete + logo DAW)"
         ],
         [
-          "daw_o_fulgi",
-          "Original + fulgi"
-        ],
-        [
-          "daw_cr",
-          "Craciun Rosu (harta mare, fara brazi)"
-        ],
-        [
-          "daw_hex",
-          "Waze hexagon ca in poza"
-        ],
-        [
-          "daw_full",
-          "Waze FULL SCREEN (tot ceasul)"
-        ],
-        [
-          "daw_ix",
-          "Albastru ca in poza (iX3)"
-        ],
-        [
-          "daw_nativ",
-          "Harta nativa sigura (1088x480)"
-        ],
-        [
-          "daw_craciun",
-          "DAW Craciun (logo, brazi, fulgi)"
-        ],
-        [
-          "daw_cal",
-          "Waze calibrat (fara logo, fara patrat)"
-        ],
-        [
-          "daw_lat",
-          "Waze lat (fara patrate)"
+          "daw_waze",
+          "DAW Waze FULL (tot ceasul, merge si Turn View)"
         ]
       ]
     },
@@ -349,40 +221,8 @@
           "Original (cu beculete + logo DAW)"
         ],
         [
-          "daw_o_fulgi",
-          "Original + fulgi"
-        ],
-        [
-          "daw_cr",
-          "Craciun Rosu (harta mare, fara brazi)"
-        ],
-        [
-          "daw_hex",
-          "Waze hexagon ca in poza"
-        ],
-        [
-          "daw_full",
-          "Waze FULL SCREEN (tot ceasul)"
-        ],
-        [
-          "daw_ix",
-          "Albastru ca in poza (iX3)"
-        ],
-        [
-          "daw_nativ",
-          "Harta nativa sigura (1088x480)"
-        ],
-        [
-          "daw_craciun",
-          "DAW Craciun (logo, brazi, fulgi)"
-        ],
-        [
-          "daw_cal",
-          "Waze calibrat (fara logo, fara patrat)"
-        ],
-        [
-          "daw_lat",
-          "Waze lat (fara patrate)"
+          "daw_waze",
+          "DAW Waze FULL (tot ceasul, merge si Turn View)"
         ]
       ]
     },
@@ -405,40 +245,8 @@
           "Original (cu beculete + logo DAW)"
         ],
         [
-          "daw_o_fulgi",
-          "Original + fulgi"
-        ],
-        [
-          "daw_cr",
-          "Craciun Rosu (harta mare, fara brazi)"
-        ],
-        [
-          "daw_hex",
-          "Waze hexagon ca in poza"
-        ],
-        [
-          "daw_full",
-          "Waze FULL SCREEN (tot ceasul)"
-        ],
-        [
-          "daw_ix",
-          "Albastru ca in poza (iX3)"
-        ],
-        [
-          "daw_nativ",
-          "Harta nativa sigura (1088x480)"
-        ],
-        [
-          "daw_craciun",
-          "DAW Craciun (logo, brazi, fulgi)"
-        ],
-        [
-          "daw_cal",
-          "Waze calibrat (fara logo, fara patrat)"
-        ],
-        [
-          "daw_lat",
-          "Waze lat (fara patrate)"
+          "daw_waze",
+          "DAW Waze FULL (tot ceasul, merge si Turn View)"
         ]
       ]
     },

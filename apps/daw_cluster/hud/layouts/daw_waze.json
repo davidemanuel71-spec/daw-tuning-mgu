@@ -1,9 +1,9 @@
 {
  "schemaVersion": 2,
- "name": "Craciun Rosu",
+ "name": "DAW Waze FULL (tot ceasul)",
  "theme": "daw",
  "mapLive": true,
- "_about": "Canvas 1920x720; map 1460x550, centre X 960, bounds X230-1690 Y75-625, edge feather 10 px; the contour is the hexagon from the approved outline.",
+ "_about": "Ca tema chinezeasca (Cockpit+ FullView), scrisa de la zero: harta Waze pe tot ceasul (1920x660, deasupra benzii de jos), cadranele DAW (viteza stanga, turatia dreapta, rama hexagonala) desenate peste harta, doar liniile si cifrele. Fara harta Waze, cu Turn View pornit, camera umple aceeasi fereastra. Fara harta si fara camera: tema DAW pe negru.",
  "widgets": [
   {
    "id": "mview",
@@ -186,15 +186,15 @@
     34
    ],
    "hole": [
-    200,
-    150,
-    1520,
-    420
+    0,
+    0,
+    1920,
+    660
    ],
    "holeWhen": "mapUp",
    "holeInset": 0,
    "class": "content",
-   "holeRadius": 150,
+   "holeRadius": 0,
    "style": "daw",
    "clear": [
     0,
@@ -203,7 +203,8 @@
     0
    ],
    "clearRadius": 24,
-   "holeCut": 0
+   "holeCut": 0,
+   "overlay": true
   },
   {
    "id": "spd_us0",
@@ -929,5 +930,6 @@
    "w": 110,
    "h": 110
   }
- ]
+ ],
+ "garland": false
 }

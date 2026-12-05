@@ -1654,6 +1654,7 @@ uniform vec4 u_panel;      // the dark panel's inner edge: its top point x, y an
 uniform vec4 u_panelB;     // its bottom point x, y; z: how far inside the line the panel starts (0 = no panel)
 uniform float u_oval;
 uniform vec4 u_clear;      // the centre BMW's own cluster shows through, always: x, y, w, h (0 = none)
+uniform float u_over;      // > 0: overlay over a full map (the Waze FULL look): inside the window only the lines show
 uniform float u_clearR;    // its corner radius      // > 0: the map window is an oval inside u_hole, feathered over this many px
 
 uniform vec3 u_white;      // the scale numbers and lines (the theme's fg)
@@ -1813,7 +1814,16 @@ void main() {
         float cd = length(max(cq, 0.0)) + min(max(cq.x, cq.y), 0.0) - u_clearR;
         alpha = min(alpha, clamp(cd + 0.5, 0.0, 1.0));
     }
-    gl_FragColor = vec4(c, alpha);
+    if (u_over > 0.0 && alpha < 1.0) {
+        // the gauges stay over the map: each pixel as opaque as it is bright, a soft dark band along the scales so
+        // the numbers read over the streets; c was mixed over black, so its straight colour is c / a
+        float k = clamp(max(max(c.r, c.g), c.b) * 1.8, 0.0, 1.0);
+        float shade = (best < 140.0) ? 0.5 * smoothstep(-24.0, 0.0, sd) * (1.0 - smoothstep(60.0, 110.0, sd)) : 0.0;
+        float a2 = max(alpha, max(k, shade));
+        c = c / max(a2, 0.001);
+        alpha = a2;
+    }
+    gl_FragColor = vec4(clamp(c, 0.0, 1.0), alpha);
 }
 `;
 

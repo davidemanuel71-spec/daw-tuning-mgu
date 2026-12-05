@@ -2,10 +2,8 @@
 
 Teme pentru ceasul (clusterul) BMW iDrive 7 (MGU), instalate prin MGU Store.
 
-- **DAW Tuning**: alb si rosu, cu logo-ul DAW sus la mijloc
-- **Craciun Rosu**, **Craciun Gheata**, **Craciun Auriu**
-- **Albastru ca in poza (iX3)** si **Harta nativa sigura (1088x480)**, dupa ideile din [dwz365365/id7f](https://github.com/dwz365365/id7f)
-- Harta Waze mare in mijloc (fereastra 1006x500, intre cadrane), prin `waze-on-cluster`
+- **Original (cu beculete + logo DAW)**: ceasul BMW original, cu logo-ul DAW si beculetele de sarbatoare
+- **DAW Waze FULL (tot ceasul)**: harta Waze pe tot ceasul, cu cadranele DAW desenate peste ea (ca tema chinezeasca FullView); fara Waze, camera Turn View pe tot ceasul
 - Viteza stanga, turatia dreapta, ca la M view
 
 Pornit de la [bimmer-lab/apps](https://github.com/bimmer-lab/apps) (MIT). Nu are legatura cu BMW AG. Foloseste-l parcat sau pe cont propriu, cu avertismentele masinii vizibile.
