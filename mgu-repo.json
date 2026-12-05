@@ -34,7 +34,7 @@
         "cockpit-fullview": "1.1.0"
       },
       "path": "apps/daw_cockpit",
-      "icon": "apps/daw_cockpit/icon.png",
+      "icon": "icon.png",
       "build": {
         "python": "vendor/cauliflowermossgrape-idrive7-apps/kit/tools/build.py",
         "args": [
