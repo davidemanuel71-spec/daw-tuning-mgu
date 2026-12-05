@@ -1,159 +1,331 @@
 'use strict';
 /**
- * Bench launcher: runs the BUILT app (dist/<id>, made by kit/tools/build.py, the
- * same build the Store runs on the car) inside the kit's stubbed head unit (kit/tools/hu-stub.js,
- * live mode). No BMW SDK, no SOME/IP:
- *
- *  - The center-screen page is hu-stub's fake RHMI. A setting from the bench panel is sent the way
- *    the car's HMI sends it: an 'action' on the SET_<KEY> component (the drop-down's row, or a
- *    checkbox press), so the kit's own wireSettings() handles it and saves bench/.data/<id>/settings.json.
- *  - The status row (ctx.ui.text('STATUS', ...)) is reported to the page.
- *  - Manual signals go in as RAW SOME/IP values through hu.feed, the scaling car.js undoes on the
- *    car; the FES boost field too. Demo mode is the kit's sim.js (the "demo" setting).
- *  - HUD_CLUSTER_SOCKET points hud.js at the bench's fake cluster-render socket.
- *
- * Run by bench/server.js as a forked child: node bench/run-app.js <stage dir> <data dir>
+ * bench/run-app.js - Child worker launching the staged dist/daw_cluster bundle
+ * inside MGU App Kit's hu-stub runtime and streaming telemetry to bench/server.js.
  */
+
 const fs = require('fs');
 const path = require('path');
-const Module = require('module');
 
-const stage = process.argv[2], dataDir = process.argv[3];
-if (!stage || !dataDir) { console.error('usage: run-app.js <dist/<id>> <data dir>'); process.exit(2); }
-
-const send = (m) => { if (process.connected) process.send(m); };
-const fmt = (a) => a.map((x) => (x && x.stack) ? x.stack : (typeof x === 'object' ? JSON.stringify(x) : String(x))).join(' ');
-const tag = '[' + path.basename(stage) + '] ';
-const log = {
-    info: (...a) => console.log(tag + fmt(a)),
-    warn: (...a) => console.warn(tag + 'WARN ' + fmt(a)),
-    error: (...a) => console.warn(tag + 'ERROR ' + fmt(a)),
-    debug: () => {},
-};
-// As on the car, an uncaught exception ends the app (kit/mgu.js): the bench shows the exit.
-process.on('uncaughtException', (e) => { log.error('uncaught (the car would exit the app here): ' + (e && e.stack || e)); process.exit(1); });
-
-try { fs.mkdirSync(dataDir); } catch (e) { /* there */ }
-const { headUnit } = require(path.join(__dirname, '..', 'kit', 'tools', 'hu-stub.js'));
-// BENCH_NO_SCREENS=1: started as the car starts an "autostart" app, without its screens (issue #16)
-const hu = headUnit(stage, { live: true, dataDir, log, image: () => Promise.resolve(), noScreens: process.env.BENCH_NO_SCREENS === '1' });
-const { spec, settings, ui } = hu;
-// a stand-in for BMW's guidance service (the HUD's directions), driven by POST /nav (fake-nav.js)
-const fakeNav = require('./fake-nav').install(hu, log);
-
-// the app's HudApp instance, for the values the page shows (hud.js is loaded by the app's main.js)
-let hud = null;
-const realLoad = Module._load;
-Module._load = function (req) {
-    const m = realLoad.apply(this, arguments);
-    if (req === './hud' && typeof m === 'function' && !m.__bench) {
-        // the status line: the engine's own (the page shows it on its Settings tab; there is no STATUS row any more)
-        const Wrapped = class extends m { constructor(ctx) { super(ctx); hud = this; this.onStatus((s) => { status = s; send({ t: 'status', s }); }); } };
-        Wrapped.__bench = true;
-        return Wrapped;
-    }
-    return m;
-};
-
-// the center screen's status row
-let status = '';
-const text = ui.text;
-ui.text = (n, t, row, cell) => {
-    if (n === 'STATUS' && !row) { status = String(t); send({ t: 'status', s: status }); }
-    return text(n, t, row, cell);
-};
-
-const sendSettings = () => send({ t: 'settings', schema: spec.settings, values: Object.assign({}, settings.values) });
-settings.onChange(sendSettings);
-
-/** A setting from the panel, pressed on the fake HMI as the car's HMI would. */
-function press(key, value) {
-    const s = settings.item(key);
-    if (!s) return log.warn('bench: no setting ' + key);
-    const comp = ui.comp('SET_' + key.toUpperCase());
-    if (s.type === 'bool') {
-        if (!!settings.get(key) !== !!value) comp.emit('action', {});      // a checkbox press toggles
-        return;
-    }
-    const rows = s.type === 'choice' ? s.options.map((o) => o[0]) : s.steps;
-    const row = rows.indexOf(value);
-    if (row < 0) return log.warn('bench: ' + key + ' has no value ' + JSON.stringify(value));
-    comp.emit('action', { row });
+const stageDir = process.argv[2];
+const dataRoot = process.argv[3];
+if (!stageDir || !dataRoot) {
+    console.error('usage: node bench/run-app.js <dist/daw_cluster> <dataDir>');
+    process.exit(2);
 }
 
-// manual signals as raw SOME/IP values (a copy of kit/runtime/car.js SCALE; FES boost from hud.js)
-const SCALE = { rpm: [0.25, 0], speed: [0.015625, 0], accel: [0.002, -65], temp: [1, -48], torque: [0.5, -1023.5], boost: [0.01, 0] };
-const raw = (k, v) => Math.round((v - SCALE[k][1]) / SCALE[k][0]);
-let mode = 'demo', manual = {}, drive = null;
-// the drive mode buttons, sent once a second as the car does on change (wire numbers: 1 Sport, 4 Comfort, 7 Eco Pro)
-setInterval(() => { if (drive !== null) hu.feed('de.bmw.infotainment.drivingexcitement.FES', 'statusFESVehicleDynamicSwitchHMI', { actualValueModeDrivingExperience: drive }); }, 1000);
-setInterval(() => {
-    if (mode !== 'manual') return;
-    const v = manual, num = (k, d) => (typeof v[k] === 'number' && isFinite(v[k]) ? v[k] : d);
-    const g = Math.round(num('gear', 0));
-    hu.feed('de.bmw.infotainment.vehicle.CDS', 'statusEngineSpeed2', { actualValueRPMEngineCrankshaft: raw('rpm', num('rpm', 0)) });
-    hu.feed('de.bmw.infotainment.vehicle.Vehicle2', 'statusCarSpeed2', { speedVehicleCentreOfGravity: raw('speed', num('speed', 0)) });
-    hu.feed('de.bmw.infotainment.vehicle.CDS2', 'statusLongitudinalAccelerationMassCenter', { longitudinalAccelerationCentreOfGravity: raw('accel', num('gLong', 0) * 9.80665) });
-    hu.feed('de.bmw.infotainment.vehicle.CDS2', 'statusLateralAccelerationMassCenter', { lateralAccelerationCentreOfGravity: raw('accel', num('gLat', 0) * 9.80665) });
-    hu.feed('de.bmw.infotainment.vehicle.CDS', 'statusEngineTemperature', { temperatureEngineDrive: raw('temp', num('coolant', 90)), temperatureEngineOilDrive: raw('temp', num('oil', 100)) });
-    hu.feed('de.bmw.infrastructure.VehicleInformation', 'statusGearboxDrive', { statusActualGearDrive: g > 0 ? 'G' + g : 'N_OR_P', statusActualStageDrive: g > 0 ? 'D' : 'P' });
-    hu.feed('de.bmw.infotainment.drivingexcitement.FES', 'statusActualValueTorque2', { actualValueTorqueCrankshaft: raw('torque', num('torque', 0)) });
-    hu.feed('de.bmw.infotainment.drivingexcitement.FES', 'statusSwitchDriveDynamicSport2', { displayBoostPressure: raw('boost', Math.max(0, num('boost', 0))) });
-    hu.feed('de.bmw.infotainment.KombiIF', 'statusRangeTankStatus', { fluidLevelFuelTank: Math.round(num('fuelL', 40)), range: Math.round(num('range', 450)) });
-    // BMW's vehicle state (the switch-off guard, shared/vehicle_state.js), only when the POST carries `condition`
-    // (a number such as 10, 12, 5, or a name such as 'FAHREN'): without it the app sees no state, as on an older car
-    if (manual.condition !== undefined && manual.condition !== null) hu.feed('de.bmw.infrastructure.VehicleCondition', 'VehicleCondition', { statusConditionVehicle: manual.condition });
-    hu.feed('de.bmw.infrastructure.EnvironmentalInformation', 'ExteriorTemperature', { temperatureExterior: Math.round((num('ambient', 22) + 40) / 0.5) });
-    // the car's display units (bar, C), so the tyre values below read as 0.1 bar and C + 40; the shifter programme from `program` (S / M)
-    hu.feed('de.bmw.infotainment.vehicle.Vehicle', 'statusNewCurrentUnitsStatusExt', { unitOfMeasurementAirPressure: 1, unitOfMeasurementTemperature: 1 });
-    // an M car's M Setup engine mode (issue #8), only when the POST carries `mEngine` (1 / 'KOMFORT', 2 / 'SPORT', 3 / 'SPORT_PLUS')
-    if (manual.mEngine !== undefined && manual.mEngine !== null) hu.feed('de.bmw.infotainment.misc.MDrive', 'controlDisplayMSystems', { controlDisplayEngineMode: manual.mEngine });
-    hu.feed('de.bmw.infotainment.misc.MDrive', 'dataDisplayGearbox', { displayProgramGearbox: manual.program === 'S' ? 'S_MINUS_PROGRAMM' : manual.program === 'M' ? 'M_MINUS_PROGRAMM' : 'D_PROGRAMM' });
-    // now playing (HmiMediaState, as the head unit sends it), only when the POST carries `mediaTitle`;
-    // mediaElapsed / mediaTotal in seconds, sent as ms
-    if (typeof manual.mediaTitle === 'string') {
-        const MS = 'de.bmw.infotainment.hmi.hmimediastate.HmiMediaState';
-        hu.feed(MS, 'playerMetadata', { sink: 'FRONT', menuEntry: 1, trackId: 7, uiType: 'TWO_LINES', firstLineText: manual.mediaTitle,
-            firstLineType: 'TITLE', secondLineText: String(manual.mediaArtist || ''), secondLineType: 'ARTIST', threeRowText: '' });
-        hu.feed(MS, 'trackProgress', { sink: 'FRONT', menuEntry: 1, trackId: 7, elapsed: Math.round(num('mediaElapsed', 0) * 1000),
-            total: Math.round(num('mediaTotal', 0) * 1000), hasProgress: true, isSeekable: true });
+const VENDOR_TOOLS = path.join(__dirname, '..', 'vendor', 'cauliflowermossgrape-idrive7-apps', 'kit', 'tools');
+
+function postToParent(msg) {
+    if (typeof process.send === 'function' && process.connected) process.send(msg);
+}
+
+function formatArgs(args) {
+    const out = [];
+    for (let i = 0; i < args.length; i++) {
+        const item = args[i];
+        if (item && item.stack) out.push(item.stack);
+        else if (typeof item === 'object') out.push(JSON.stringify(item));
+        else out.push(String(item));
     }
-    // tyres (TPMS, the fields the car answers a read with): pressure in 0.1 bar, temperature raw - 40 C; the rear pair a notch higher
-    const tp = Math.round(num('tyreP', 2.3) * 10), tt = Math.round(num('tyreT', 24) + 40);
-    hu.feed('de.bmw.infotainment.vehicle.TPMS', 'statusTyrePressure', { actualValuePressureTyreFLH: tp, actualValuePressureTyreFRH: tp, actualValuePressureTyreRLH: tp + 2, actualValuePressureTyreRRH: tp + 2 });
-    hu.feed('de.bmw.infotainment.vehicle.TPMS', 'statusTyreTemperature', { actualValueTemperatureTyreFLH: tt, actualValueTemperatureTyreFRH: tt, actualValueTemperatureTyreRLH: tt + 3, actualValueTemperatureTyreRRH: tt + 3 });
-}, 50);
+    return out.join(' ');
+}
 
-// what the app actually sees, so the page shows demo values too
-setInterval(() => {
-    if (!hud) return;
-    const d = hud.car.data(), out = {};
-    ['rpm', 'speed', 'oil', 'coolant', 'gear', 'gLong', 'gLat', 'torque'].forEach((n) => { out[n] = d[n] === undefined ? null : d[n]; });
-    out.boost = hud._boost();
-    out.fuelL = hud.fuelL; out.range = hud.rangeKm; out.ambient = hud.ambient;
-    send({ t: 'values', mode, values: out });
-}, 250);
+const benchLogger = {
+    info() {
+        const s = formatArgs(arguments);
+        console.log('[daw_cluster] ' + s);
+        postToParent({ t: 'log', level: 'info', s });
+    },
+    warn() {
+        const s = formatArgs(arguments);
+        console.warn('[daw_cluster] WARN ' + s);
+        postToParent({ t: 'log', level: 'warn', s });
+    },
+    error() {
+        const s = formatArgs(arguments);
+        console.warn('[daw_cluster] ERROR ' + s);
+        postToParent({ t: 'log', level: 'error', s });
+    },
+    debug() {},
+};
 
-process.on('message', (m) => {
-    if (!m) return;
-    if (m.t === 'signals') {
-        mode = m.mode === 'manual' ? 'manual' : 'demo';
-        manual = m.values || {};
-        // demo drive = the kit's sim; manual = live data (auto: the sim gives way once data arrives)
-        const want = mode === 'manual' ? 'off' : 'on';
-        // back to the demo drive: the manual car "stops" first (speed 0), else car.js would keep its last manual speed
-        // and, over 5 km/h, take it for a moving car (Demo data On gives way to a moving car)
-        if (mode !== 'manual') hu.feed('de.bmw.infotainment.vehicle.Vehicle2', 'statusCarSpeed2', { speedVehicleCentreOfGravity: 0 });
-        if (settings.get('demo') !== want) press('demo', want);
-    } else if (m.t === 'set') press(m.key, m.value);
-    else if (m.t === 'drive') drive = m.value;
-    else if (m.t === 'shiftTest' && hud) hud.testShift();
-    else if (m.t === 'nav') fakeNav.set(m.scenario);
-    else if (m.t === 'demo' && hud) { if (m.play) log.info('bench: play demo ' + (hud.playDemo(m.at) ? 'started' : 'refused (' + hud.demoBlocked() + ')')); else hud.stopDemo(); }
+process.on('uncaughtException', (err) => {
+    benchLogger.error('uncaught exception: ' + ((err && err.stack) || err));
+    process.exit(1);
 });
-process.on('disconnect', () => process.exit(0));
-process.on('SIGTERM', () => process.exit(0));
 
+const ipcDir = path.join(dataRoot, 'ipc');
+fs.mkdirSync(ipcDir, { recursive: true });
+process.env.CLUSTER_INFO_DIR = ipcDir;
+process.env.COCKPIT_PLUS_BENCH = '1';
+process.env.CLUSTER_METRICS_BENCH = '1';
+
+const { headUnit } = require(path.join(VENDOR_TOOLS, 'hu-stub.js'));
+const hu = headUnit(stageDir, { live: true, dataDir: dataRoot, log: benchLogger, image: () => Promise.resolve() });
+
+const origUiText = hu.ui.text;
+hu.ui.text = (compName, value, row, cell) => {
+    if (compName === 'STATUS' && !row) postToParent({ t: 'status', s: String(value) });
+    return origUiText(compName, value, row, cell);
+};
+
+function publishSettings() {
+    postToParent({
+        t: 'settings',
+        schema: hu.spec.settings,
+        values: Object.assign({}, hu.settings.values),
+    });
+}
+hu.settings.onChange(publishSettings);
+
+function applyBenchSetting(key, val) {
+    const meta = hu.settings.item(key);
+    if (!meta) return benchLogger.warn('unknown setting key: ' + key);
+    const widget = hu.ui.comp('SET_' + key.toUpperCase());
+    if (meta.type === 'bool') {
+        if (Boolean(hu.settings.get(key)) !== Boolean(val)) widget.emit('action', {});
+        return;
+    }
+    const candidates = meta.type === 'choice' ? meta.options.map((opt) => opt[0]) : meta.steps;
+    const idx = candidates.indexOf(val);
+    if (idx < 0) return benchLogger.warn('invalid value for ' + key + ': ' + JSON.stringify(val));
+    widget.emit('action', { row: idx });
+}
+
+const { DemoGenerator, computeFrictionBrake } = require(path.join(stageDir, 'source', 'javascript', 'signals.js'));
+const demoSource = new DemoGenerator();
+
+const ENCODE = {
+    rpm: [0.25, 0],
+    speed: [0.015625, 0],
+    accel: [0.002, -65],
+    temp: [1, -48],
+    boost: [0.01, 0],
+    battTemp: [1, -50],
+    pedal: [0.025, 0],
+    torque: [0.5, -1023.5],
+};
+const encodeSignal = (k, physical) => Math.round((physical - ENCODE[k][1]) / ENCODE[k][0]);
+
+let simMode = 'demo';
+let manualState = {
+    speed: 62, rpm: 1850, gear: 5, stage: 'D', program: 'D',
+    oil: 92, coolant: 90, boost: 0.28, gLong: 0.02, pedalPct: 22,
+    driverBraking: false, absActive: false, torqueNm: 165, massKg: 1580,
+    brakeBar: null, tyreFlBar: 2.4, navActive: true,
+};
+let fuelCounterRaw = 10000;
+let tickStep = 0;
+
+function readNum(key, fallback) {
+    const v = manualState[key];
+    return typeof v === 'number' && isFinite(v) ? v : fallback;
+}
+
+function pushManualSignals() {
+    const gear = Math.round(readNum('gear', 5));
+    const rpm = readNum('rpm', 1850);
+    const speed = readNum('speed', 62);
+    if (rpm > 350) fuelCounterRaw += Math.round(rpm * 0.14);
+
+    // G20 330i Metric BN2020 units (Celsius, bar, km, L/100km)
+    hu.feed('de.bmw.infrastructure.EnvironmentalInformation', 'UnitBN2020', {
+        temperature: 1, pressure: 1, distance: 1, unitOfMeasurementConsumptionFuel: 1,
+    });
+    hu.feed('de.bmw.infotainment.KombiIF', 'statusRangeTankStatus', { range: 410, mileageKilometre: 38240 });
+    hu.feed('de.bmw.infotainment.KombiIF', 'statusBordcomputerTravelData', { wayPassed: 28, rideDurationHours: 0, rideDurationMinutes: 36 });
+    hu.feed('de.bmw.infotainment.KombiIF', 'statusBordcomputerAverage', {
+        consumptionAverage1BC1: 86, statusUnitOfMeasurementConsumptionBC: 'L_100KM',
+    });
+
+    hu.feed('de.bmw.infotainment.vehicle.CDS', 'statusEngineSpeed2', { actualValueRPMEngineCrankshaft: encodeSignal('rpm', rpm) });
+    hu.feed('de.bmw.infotainment.vehicle.CDS', 'statusEngineTemperature', {
+        temperatureEngineDrive: encodeSignal('temp', readNum('coolant', 90)),
+        temperatureEngineOilDrive: encodeSignal('temp', readNum('oil', 92)),
+    });
+    hu.feed('de.bmw.infotainment.vehicle.CDS2', 'statusInjectionVolume', {
+        injectionVolumeFuelEngine: fuelCounterRaw,
+        oilTemperature: encodeSignal('temp', readNum('oil', 92)),
+    });
+    hu.feed('de.bmw.infotainment.vehicle.CDS2', 'statusLongitudinalAccelerationMassCenter', {
+        longitudinalAccelerationCentreOfGravity: encodeSignal('accel', readNum('gLong', 0.02) * 9.80665),
+    });
+    hu.feed('de.bmw.infotainment.vehicle.Vehicle2', 'statusCarSpeed2', { speedVehicleCentreOfGravity: encodeSignal('speed', speed) });
+    hu.feed('de.bmw.infotainment.vehicle.Vehicle2', 'statusVehicleMass', { massVehicle: Math.round(readNum('massKg', 1580)) });
+    hu.feed('de.bmw.infrastructure.VehicleInformation', 'statusGearboxDrive', {
+        statusActualGearDrive: (manualState.stage === 'P' || gear <= 0) ? 'N_OR_P' : ('G' + gear),
+        statusActualStageDrive: manualState.stage || 'D',
+    });
+    hu.feed('de.bmw.infotainment.misc.MDrive', 'dataDisplayGearbox', {
+        displayProgramGearbox: manualState.program === 'S' ? 'S_MINUS_PROGRAMM' : manualState.program === 'M' ? 'M_MINUS_PROGRAMM' : 'D_PROGRAMM',
+    });
+    hu.feed('de.bmw.infotainment.drivingexcitement.FES', 'statusSwitchDriveDynamicSport2', {
+        displayBoostPressure: encodeSignal('boost', Math.max(0, readNum('boost', 0))),
+    });
+    hu.feed('de.bmw.infotainment.drivingexcitement.FES', 'statusFESVehicleDynamicSwitchHMI', {
+        actualValueModeDrivingExperience: manualState.program === 'S' ? 1 : 4,
+    });
+    hu.feed('de.bmw.infotainment.drivingexcitement.FES', 'statusActualValueTorque2', {
+        actualValueTorqueCrankshaft: encodeSignal('torque', rpm > 350 ? readNum('torqueNm', 165) : 0),
+    });
+    hu.feed('de.bmw.chassis.VehicleStabilizationManagement', 'StabilizationManagement', {
+        statusBrakingDriver: manualState.driverBraking ? 1 : 0,
+        qualifierFunctionABS: manualState.absActive ? 1 : 0,
+    });
+    hu.feed('de.bmw.powertrain.AcceleratorPedal', 'AngleAcceleratorPedal', {
+        actualValueAngleAcceleratorPedal: encodeSignal('pedal', readNum('pedalPct', 22)),
+    });
+    const flBar = readNum('tyreFlBar', 2.4);
+    hu.feed('de.bmw.infotainment.vehicle.TPMS', 'statusTyrePressure', {
+        actualValuePressureTyreFLH: Math.round(flBar * 10),
+        actualValuePressureTyreFRH: 24,
+        actualValuePressureTyreRLH: 26,
+        actualValuePressureTyreRRH: 26,
+    });
+    hu.feed('de.bmw.infotainment.vehicle.TPMS', 'statusTargetTyrePressure', {
+        targetPressureTyreFLH: 24, targetPressureTyreFRH: 24, targetPressureTyreRLH: 26, targetPressureTyreRRH: 26,
+    });
+
+    if (manualState.navActive !== false) {
+        hu.feed('de.bmw.infotainment.navigation.guiding.Guidance', 'guidanceState', 'ACTIVE');
+        hu.feed('de.bmw.infotainment.navigation.guiding.Guidance', 'guidingProvider', 'CAR_PLAY');
+        hu.feed('de.bmw.infotainment.navigation.guiding.Guidance', 'conclusiveDart', {
+            maneuver: {
+                intersection: {
+                    direction: 'RIGHT',
+                    formattedDistance: { rawDistance: 220, distance: '220', unit: 'METER' },
+                    description: { elements: [{ text: '天府大道中段' }] },
+                },
+            },
+        });
+        hu.feed('de.bmw.infotainment.navigation.guiding.Guidance', 'nextIntersection', {
+            distance: { rawDistance: 220, distance: '220', unit: 'METER' },
+            intersection: { elements: [{ text: '天府大道中段' }] },
+        });
+        hu.feed('de.bmw.infotainment.navigation.guiding.Guidance', 'finalDestinationInfo', {
+            estimatedArrivalTime: { time: { hour: 20, minute: 45, invalid: false } },
+            travelTime: 1320,
+            formattedDistance: { rawDistance: 12400 },
+        });
+        hu.feed('de.bmw.infotainment.navigation.projectedmodeguiding.ProjectedModeGuiding', 'currentLaneGuiding', {
+            rows: [{
+                lanes: [
+                    { directionToFollow: 'LEFT', otherDirections: [], isHighlighted: false },
+                    { directionToFollow: 'STRAIGHT_ON', otherDirections: [], isHighlighted: false },
+                    { directionToFollow: 'STRAIGHT_ON', otherDirections: ['RIGHT'], isHighlighted: true },
+                    { directionToFollow: 'RIGHT', otherDirections: [], isHighlighted: true },
+                ],
+                laneMarkers: ['SOLID', 'DASHED', 'DASHED', 'DASHED', 'SOLID'],
+                recommendedCarPositionLaneIndex: 2,
+            }],
+        });
+        hu.feed('de.bmw.infotainment.a4a.carplay.CarPlayManager', 'projectedGuidanceActive', true);
+    } else {
+        hu.feed('de.bmw.infotainment.navigation.guiding.Guidance', 'guidanceState', 'INACTIVE');
+        hu.feed('de.bmw.infotainment.a4a.carplay.CarPlayManager', 'projectedGuidanceActive', false);
+    }
+
+    const edrivePath = path.join(ipcDir, 'edrive.json');
+    if (typeof manualState.brakeBar === 'number' && isFinite(manualState.brakeBar)) {
+        fs.writeFileSync(edrivePath, JSON.stringify({
+            t: Date.now(), app: 'dsc_bench', brake: { bar: manualState.brakeBar },
+        }));
+    } else {
+        try { if (fs.existsSync(edrivePath)) fs.unlinkSync(edrivePath); } catch (e) { /* ignore */ }
+    }
+}
+
+function publishTelemetrySnapshot() {
+    if (simMode === 'manual') {
+        const gear = Math.round(readNum('gear', 5));
+        const rpm = readNum('rpm', 1850);
+        const speedKmh = readNum('speed', 62);
+        const fb = computeFrictionBrake({
+            speedKmh,
+            rpm,
+            gear,
+            hvKw: null,
+            gLong: readNum('gLong', 0.02),
+            pedalPct: readNum('pedalPct', 22),
+            driverBraking: Boolean(manualState.driverBraking),
+            absActive: Boolean(manualState.absActive),
+            torqueNm: rpm > 350 ? readNum('torqueNm', 165) : 0,
+            massKg: readNum('massKg', 1580),
+            brakeBar: typeof manualState.brakeBar === 'number' ? manualState.brakeBar : null,
+        });
+        postToParent({
+            t: 'telemetry',
+            v: {
+                mode: 'manual',
+                speedKmh,
+                rpm,
+                gear,
+                stage: manualState.stage || 'D',
+                program: manualState.program || 'D',
+                hvKw: null,
+                soc: null,
+                battTempC: null,
+                oilTempC: readNum('oil', 92),
+                coolantTempC: readNum('coolant', 90),
+                boostBar: readNum('boost', 0.28),
+                gLong: readNum('gLong', 0.02),
+                pedalPct: readNum('pedalPct', 22),
+                driverBraking: Boolean(manualState.driverBraking),
+                absActive: Boolean(manualState.absActive),
+                frictionG: fb.frictionG,
+                frictionKw: fb.frictionKw,
+                pureRegen: false,
+                erangeKm: null,
+                frangeKm: 410,
+                ambientC: 18.5,
+                driveMode: manualState.program === 'S' ? 'sport' : 'comfort',
+                isEv: false,
+            },
+        });
+    } else {
+        const simPref = hu.settings.get('demo') || 'ice';
+        const vehPref = hu.settings.get('vehicle') || 'ice';
+        const simKind = (simPref === 'phev' || simPref === 'charging') ? simPref : (vehPref === 'phev' ? 'phev' : 'ice');
+        const sample = demoSource.sample(simKind, Date.now());
+        postToParent({
+            t: 'telemetry',
+            v: Object.assign({ mode: 'demo', simKind, isEv: simKind === 'phev' && (sample.rpm || 0) < 450 }, sample),
+        });
+    }
+}
+
+setInterval(() => {
+    tickStep++;
+    if (simMode === 'manual') pushManualSignals();
+    if (tickStep % 2 === 0) publishTelemetrySnapshot();
+}, 100);
+
+process.on('message', (msg) => {
+    if (!msg) return;
+    if (msg.t === 'signals') {
+        simMode = msg.mode === 'manual' ? 'manual' : 'demo';
+        manualState = Object.assign({}, manualState, msg.values || {});
+        if (hu.settings.get('demo') !== (simMode === 'manual' ? 'off' : 'ice')) {
+            applyBenchSetting('demo', simMode === 'manual' ? 'off' : 'ice');
+        }
+    } else if (msg.t === 'set') {
+        applyBenchSetting(msg.key, msg.value);
+    }
+});
+
+const exitNow = () => process.exit(0);
+process.on('disconnect', exitNow);
+process.on('SIGTERM', exitNow);
+
+const settingsFile = path.join(dataRoot, 'settings.json');
+const hadSavedSettings = fs.existsSync(settingsFile);
 hu.start();
-sendSettings();
-log.info('bench: app loaded from ' + path.relative(process.cwd(), stage) + ', data in ' + dataDir);
+if (!hadSavedSettings) {
+    applyBenchSetting('vehicle', 'ice');
+    applyBenchSetting('unitSystem', 'metric');
+    applyBenchSetting('demo', 'ice');
+    applyBenchSetting('hvSocGauge', false);
+}
+publishSettings();
+benchLogger.info('G20 330i ICE metric bench active (' + path.relative(process.cwd(), stageDir) + ')');

@@ -1,30 +1,12 @@
 {
   "schema": 1,
-  "apps": {
-    "path": "apps/*",
-    "manifest": "app.json",
-    "mguHmi": [
-      "ID7"
-    ],
-    "build": {
-      "python": "kit/tools/build.py",
-      "args": [
-        "{id}"
-      ],
-      "sdk": "oap-sdk",
-      "output": "dist/{id}@{version}.tgz"
-    },
-    "exclude": [
-      "daw_cockpit"
-    ]
-  },
   "components": [
     {
-      "id": "daw_cockpit",
+      "id": "daw_cluster",
       "kind": "app",
       "title": "DAW Cockpit",
-      "description": "Clona Cockpit+ (GPL-3.0) in romana si engleza: harta Waze/CarPlay pe tot ceasul peste cadranele BMW, viteza GPU, carduri de navigatie, HUD, camera Turn View cand Waze nu arata harta",
-      "version": "0.9.22",
+      "description": "DAW Cockpit: clona 1:1 Cockpit+ (GPL-3.0) in romana si engleza: harta Waze/CarPlay FullView pe tot ceasul peste cadranele BMW, viteza GPU, carduri de navigatie, widget dreapta, HUD, camera Turn View cand Waze nu arata harta",
+      "version": "1.0.0",
       "mguHmi": [
         "ID7"
       ],
@@ -33,7 +15,6 @@
         "waze-on-cluster": "2.9.5",
         "cockpit-fullview": "1.1.0"
       },
-      "path": "apps/daw_cockpit",
       "icon": "icon.png",
       "build": {
         "python": "vendor/cauliflowermossgrape-idrive7-apps/kit/tools/build.py",
@@ -43,10 +24,11 @@
           "--language",
           "ro",
           "--omit-sdk",
-          "daw_cockpit"
+          "daw_cluster"
         ],
-        "output": "dist/daw_cockpit"
-      }
+        "output": "dist/daw_cluster"
+      },
+      "path": "apps/daw_cluster"
     }
   ]
 }
