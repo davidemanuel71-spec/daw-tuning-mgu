@@ -6,7 +6,7 @@
       "kind": "app",
       "title": "DAW Cockpit",
       "description": "DAW Cockpit: clona 1:1 Cockpit+ (GPL-3.0) in romana si engleza: harta Waze/CarPlay FullView pe tot ceasul peste cadranele BMW, viteza GPU, carduri de navigatie, widget dreapta, HUD, camera Turn View cand Waze nu arata harta",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "mguHmi": [
         "ID7"
       ],

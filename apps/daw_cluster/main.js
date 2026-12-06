@@ -453,6 +453,24 @@ mgu.run({
             }
         }
 
+        function turnViewLines() {
+            const tv = renderer.turnview;
+            const mode = settings.get('turnViewMode') || 'auto';
+            const modeLbl = mode === 'always' ? tr('Always') : (mode === 'off' ? tr('Off') : tr('Auto (when Waze shows no map)'));
+            if (!tv) return [tr('Turn View full screen') + ': ' + modeLbl, tr('Not available here')];
+            const big = renderer.hostModeActive === 'fullview_dials';
+            let state;
+            if (!tv.found) state = tr('Turn View not found (install it from the Store)');
+            else if (!tv.enabled) state = tr('Turn View is off: switch it on in the Turn View app');
+            else if (tv.picture === 'hu') state = tr('Turn View shows on the head unit: set its picture to the cluster');
+            else if (tv.slotStatus === null) state = tr('This Turn View draws only in the small centre: it needs Turn View 0.11.0 or newer');
+            else if (!big) state = tr('Set the map to FullView for the big window');
+            else if (tv.slotStatus === 'shown') state = tr('Camera full screen');
+            else if (renderer.turnViewWanted) state = tr('Waiting for Turn View...');
+            else state = tr('Waze map on the cluster (camera when Waze is off)');
+            return [tr('Turn View full screen') + ': ' + modeLbl, state];
+        }
+
         function updateMainSummary(model) {
             const t = model.telemetry;
             const units = model.units;
@@ -527,6 +545,9 @@ mgu.run({
                 '/' + (settings.get('hudLine2') || 'power') +
                 '/' + (settings.get('hudLine3') || 'brake');
             setTwoRow('TAB_HUD', tr('HUD'), hudLine);
+            const tvl = turnViewLines();
+            setTwoRow('TAB_TURNVIEW', tvl[0], tvl[1]);
+            setTwoRow('TURNVIEW_STATUS', tvl[0], tvl[1]);
         }
 
         function updateDiagRows(model) {
@@ -810,6 +831,10 @@ mgu.run({
             clusterVisible = true;
             syncChargingWidgetCheckbox(computeModel(Date.now()), true);
             ui.open('CLUSTER');
+        });
+
+        ui.onClick('TAB_TURNVIEW', () => {
+            ui.open('TURNVIEW');
         });
 
         ui.onClick('BTN_COCKPIT_NAV', () => {

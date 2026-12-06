@@ -1204,7 +1204,9 @@ class OverlayRenderer {
         const wantHostMode = (panelAllowed && !isOuterOnlyMode) ? rawMapMode : 'native';
         this._syncMapHost(wantHostMode, s.mapBezelFeather || 'standard', false, panelAllowed && !isOuterOnlyMode, s.mapBezelFeatherCustomPx);
         if (this.turnview) {
-            try { this.turnview.slot(s.turnViewCam !== false && this.hostModeActive === 'fullview_dials' && !wazeOn); } catch (e) { /* logged inside */ }
+            const tvMode = s.turnViewMode || (s.turnViewCam === false ? 'off' : 'auto');
+            this.turnViewWanted = this.hostModeActive === 'fullview_dials' && (tvMode === 'always' || (tvMode === 'auto' && !wazeOn));
+            try { this.turnview.slot(this.turnViewWanted); } catch (e) { /* logged inside */ }
         }
 
         let hudYieldedToNav = false;

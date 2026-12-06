@@ -5,7 +5,7 @@ Clona 1:1 a [Cockpit+](https://github.com/Hyperionism/idrive7-cockpit-plus) de H
 - Harta Waze / CarPlay **FullView pe tot ceasul** (1632x540, x 144 y 76), cadranele BMW originale deasupra, margini estompate (52 / 36 / 84 px sau 28..160 px)
 - Harta mica in centru sau harta BMW originala, din aceeasi setare
 - Viteza GPU (sport inclinat / lat / BMW), corectie viteza, carduri de viraj, ora sosirii, widget dreapta (muzica, calatorie, anvelope, incarcare), valori pe margini, HUD cu navigatie si distanta fata de masina din fata, studio de pozitii
-- **Turn View**: cand Waze nu arata harta, camera din fata umple aceeasi fereastra FullView (setare in Ceas, pornita implicit)
+- **Turn View pe tot ecranul** (tab separat in meniul principal): Auto (camera cand Waze nu arata harta), Mereu, Oprit; randul de stare spune ce lipseste (Turn View oprit, versiune prea veche, harta nu e pe FullView). Camera mare cere Turn View 0.11.0 sau mai nou
 
 ## Instalare
 

@@ -35,6 +35,10 @@ class TurnViewWatch {
         this.log = log;
         this.onChange = onChange || (() => {});
         this.on = false;
+        this.found = false;
+        this.enabled = false;
+        this.picture = null;
+        this.slotStatus = null;
         this.camera = null;          // Turn View's status.camera, for the log
         this.asking = false;
         this.timer = null;
@@ -109,6 +113,11 @@ class TurnViewWatch {
         const s = state && state.settings, st = state && state.status;
         const on = !!(s && s.enabled === true && s.picture !== 'hu');
         this.camera = st && st.camera ? String(st.camera) : null;
+        this.found = Boolean(state);                       // Turn View answered on its socket
+        this.enabled = !!(s && s.enabled === true);
+        this.picture = s && s.picture ? String(s.picture) : null;
+        // Turn View 0.11.0 and newer report status.slot ('shown' | 'design' | 'none'): only those draw in a theme's window
+        this.slotStatus = st && typeof st.slot === 'string' ? st.slot : null;
         if (on === this.on) return;
         this.on = on;
         this.log.info('turn view: ' + (on ? 'on, camera in the cluster (' + (this.camera || '?') + ')' : 'off'));

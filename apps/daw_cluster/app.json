@@ -2,7 +2,7 @@
   "id": "daw_cluster",
   "title": "DAW Cockpit",
   "description": "DAW Cockpit (clona Cockpit+, GPL-3.0): harta Waze/CarPlay pe tot ceasul peste cadranele BMW, viteza GPU, carduri de navigatie, HUD; in romana si engleza; camera Turn View cand Waze nu arata harta",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "autostart": true,
   "license": "GPL-3.0-only",
   "vendor": "DAW Tuning (clona Cockpit+ de Hyperionism)",
@@ -275,6 +275,11 @@
           "HUD"
         ],
         [
+          "tworow",
+          "TAB_TURNVIEW",
+          "Turn View full screen"
+        ],
+        [
           "button",
           "BTN_DIAG",
           "Live Telemetry & Diagnostics"
@@ -416,7 +421,6 @@
       "repoLink": false,
       "settings": [
         "mapHostMode",
-        "turnViewCam",
         "mapBezelFeather",
         "mapBezelFeatherCustomPx",
         "clusterTurnCard",
@@ -483,6 +487,20 @@
           "BTN_POS_RESET_ALL",
           "Reset All Widget Positions"
         ]
+      ]
+    },
+    {
+      "name": "TURNVIEW",
+      "kind": "menu",
+      "title": "Turn View full screen",
+      "repoLink": false,
+      "settings": [
+        [
+          "tworow",
+          "TURNVIEW_STATUS",
+          "Turn View full screen"
+        ],
+        "turnViewMode"
       ]
     },
     {
@@ -1840,10 +1858,24 @@
       ]
     },
     {
-      "key": "turnViewCam",
-      "label": "Turn View camera when Waze is off",
-      "type": "bool",
-      "default": true
+      "key": "turnViewMode",
+      "label": "Turn View camera full screen",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto (when Waze shows no map)"
+        ],
+        [
+          "always",
+          "Always (camera over the Waze map)"
+        ],
+        [
+          "off",
+          "Off"
+        ]
+      ]
     }
   ],
   "config": {

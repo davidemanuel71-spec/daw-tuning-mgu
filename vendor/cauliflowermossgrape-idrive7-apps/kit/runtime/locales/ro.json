@@ -404,5 +404,18 @@
   "DAW Cockpit": "DAW Cockpit",
   "DAW Cockpit Status": "Stare DAW Cockpit",
   "Enable DAW Cockpit": "Porneste DAW Cockpit",
-  "Turn View camera when Waze is off": "Camera Turn View cand Waze nu arata harta"
+  "Turn View full screen": "Turn View pe tot ecranul",
+  "Turn View camera full screen": "Camera Turn View pe tot ecranul",
+  "Auto (when Waze shows no map)": "Auto (cand Waze nu arata harta)",
+  "Always (camera over the Waze map)": "Mereu (camera in locul hartii Waze)",
+  "Always": "Mereu",
+  "Not available here": "Nu e disponibil aici",
+  "Turn View not found (install it from the Store)": "Turn View nu e instalat (instaleaza-l din Store)",
+  "Turn View is off: switch it on in the Turn View app": "Turn View e oprit: porneste-l din aplicatia Turn View",
+  "Turn View shows on the head unit: set its picture to the cluster": "Turn View arata pe ecranul mare: pune imaginea pe ceas",
+  "This Turn View draws only in the small centre: it needs Turn View 0.11.0 or newer": "Acest Turn View deseneaza doar in mijloc: trebuie Turn View 0.11.0 sau mai nou",
+  "Set the map to FullView for the big window": "Pune harta pe FullView pentru fereastra mare",
+  "Camera full screen": "Camera pe tot ecranul",
+  "Waiting for Turn View...": "Astept Turn View...",
+  "Waze map on the cluster (camera when Waze is off)": "Harta Waze pe ceas (camera cand Waze nu arata harta)"
 }
