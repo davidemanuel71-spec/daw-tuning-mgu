@@ -410,12 +410,17 @@
   "Always (camera over the Waze map)": "Mereu (camera in locul hartii Waze)",
   "Always": "Mereu",
   "Not available here": "Nu e disponibil aici",
-  "Turn View not found (install it from the Store)": "Turn View nu e instalat (instaleaza-l din Store)",
-  "Turn View is off: switch it on in the Turn View app": "Turn View e oprit: porneste-l din aplicatia Turn View",
-  "Turn View shows on the head unit: set its picture to the cluster": "Turn View arata pe ecranul mare: pune imaginea pe ceas",
-  "This Turn View draws only in the small centre: it needs Turn View 0.11.0 or newer": "Acest Turn View deseneaza doar in mijloc: trebuie Turn View 0.11.0 sau mai nou",
+  "Turn View not found (install it from the Store)": "TurnView nu e instalat (instaleaza-l din Store)",
+  "Turn View is off: switch it on in the Turn View app": "TurnView e oprit: porneste-l din aplicatia TurnView",
+  "Turn View shows on the head unit: set its picture to the cluster": "TurnView arata pe ecranul mare: pune imaginea pe ceas",
+  "This Turn View draws only in the small centre: it needs Turn View 0.11.0 or newer": "Acest TurnView deseneaza doar in mijloc: trebuie TurnView 0.11.0 sau mai nou",
   "Set the map to FullView for the big window": "Pune harta pe FullView pentru fereastra mare",
   "Camera full screen": "Camera pe tot ecranul",
-  "Waiting for Turn View...": "Astept Turn View...",
-  "Waze map on the cluster (camera when Waze is off)": "Harta Waze pe ceas (camera cand Waze nu arata harta)"
+  "Waiting for Turn View...": "Astept TurnView...",
+  "Waze map on the cluster (camera when Waze is off)": "Harta Waze pe ceas (camera cand Waze nu arata harta)",
+  "Where it shows: set Cluster + HUD": "Unde afiseaza: pune Ceas + HUD",
+  "The cluster slot is not free: reinstall cockpit-fullview": "Slotul ceasului nu e liber: reinstaleaza cockpit-fullview",
+  "Phone call: back after the call": "Apel telefonic: revine dupa apel",
+  "cluster-render without the FullView cut-out: install cluster-render 2.9.9 from Hyperionism": "cluster-render fara decupaj FullView: instaleaza cluster-render 2.9.9 din sursa Hyperionism",
+  "Big camera": "Camera mare"
 }

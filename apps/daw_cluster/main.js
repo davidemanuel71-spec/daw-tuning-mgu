@@ -457,18 +457,25 @@ mgu.run({
             const tv = renderer.turnview;
             const mode = settings.get('turnViewMode') || 'auto';
             const modeLbl = mode === 'always' ? tr('Always') : (mode === 'off' ? tr('Off') : tr('Auto (when Waze shows no map)'));
-            if (!tv) return [tr('Turn View full screen') + ': ' + modeLbl, tr('Not available here')];
+            if (!tv) return [tr('Big camera') + ': ' + modeLbl, tr('Not available here')];
             const big = renderer.hostModeActive === 'fullview_dials';
             let state;
             if (!tv.found) state = tr('Turn View not found (install it from the Store)');
             else if (!tv.enabled) state = tr('Turn View is off: switch it on in the Turn View app');
             else if (tv.picture === 'hu') state = tr('Turn View shows on the head unit: set its picture to the cluster');
             else if (tv.slotStatus === null) state = tr('This Turn View draws only in the small centre: it needs Turn View 0.11.0 or newer');
-            else if (!big) state = tr('Set the map to FullView for the big window');
+            else if (!big) {
+                const why = renderer.hostWhy || 'mode';
+                state = why === 'target' ? tr('Where it shows: set Cluster + HUD')
+                    : why === 'slot' ? tr('The cluster slot is not free: reinstall cockpit-fullview')
+                    : why === 'call' ? tr('Phone call: back after the call')
+                    : why === 'mask' ? tr('cluster-render without the FullView cut-out: install cluster-render 2.9.9 from Hyperionism')
+                    : tr('Set the map to FullView for the big window');
+            }
             else if (tv.slotStatus === 'shown') state = tr('Camera full screen');
             else if (renderer.turnViewWanted) state = tr('Waiting for Turn View...');
             else state = tr('Waze map on the cluster (camera when Waze is off)');
-            return [tr('Turn View full screen') + ': ' + modeLbl, state];
+            return [tr('Big camera') + ': ' + modeLbl, state];
         }
 
         function updateMainSummary(model) {

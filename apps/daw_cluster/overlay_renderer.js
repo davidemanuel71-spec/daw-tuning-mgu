@@ -1202,6 +1202,13 @@ class OverlayRenderer {
             showMapOverlay = !canPanel && s.fallbackMapBar !== false && wazeOn && !phoneCallYield;
         }
         const wantHostMode = (panelAllowed && !isOuterOnlyMode) ? rawMapMode : 'native';
+        // DAW: why the big window is not there (the Turn View tab says it)
+        this.hostWhy = !wantCluster ? 'target'
+            : !canPanel ? 'slot'
+            : phoneCallYield ? 'call'
+            : nativePanelReleased || rawMapMode !== 'fullview_dials' ? 'mode'
+            : (this.ready && !this.crHostMask) ? 'mask'
+            : '';
         this._syncMapHost(wantHostMode, s.mapBezelFeather || 'standard', false, panelAllowed && !isOuterOnlyMode, s.mapBezelFeatherCustomPx);
         if (this.turnview) {
             const tvMode = s.turnViewMode || (s.turnViewCam === false ? 'off' : 'auto');
