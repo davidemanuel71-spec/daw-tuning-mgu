@@ -422,5 +422,8 @@
   "The cluster slot is not free: reinstall cockpit-fullview": "Slotul ceasului nu e liber: reinstaleaza cockpit-fullview",
   "Phone call: back after the call": "Apel telefonic: revine dupa apel",
   "cluster-render without the FullView cut-out: install cluster-render 2.9.9 from Hyperionism": "cluster-render fara decupaj FullView: instaleaza cluster-render 2.9.9 din sursa Hyperionism",
-  "Big camera": "Camera mare"
+  "Big camera": "Camera mare",
+  "Camera size": "Marime camera",
+  "Between the dials (dials stay visible)": "Intre cadrane (cadranele raman vizibile)",
+  "Full screen (over the dials)": "Pe tot ecranul (peste cadrane)"
 }

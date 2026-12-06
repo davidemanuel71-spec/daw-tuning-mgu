@@ -24,6 +24,8 @@
  */
 
 const TurnViewWatch = require('./turnview_watch');
+// the camera's window between the KOMBI4 dials (inside the scale labels, under the top card, over the bottom line)
+const CAM_BETWEEN = { x: 400, y: 116, w: 1120, h: 410 };
 const fs = require('fs');
 const path = require('path');
 const { ClusterRender, DEFAULT_PATH } = require('./cluster_render_client');
@@ -903,13 +905,16 @@ class OverlayRenderer {
         this.bezelMaskMode = maskModeNum === 1 ? 'dials' : (maskModeNum === 2 ? 'center' : (maskModeNum === 3 ? 'standby' : 'off'));
         if (!this.cr) return;
 
-        const key = effectiveMode + '|' + maskModeNum + '|' + featherPx + '|' + (this.crHostMask ? '1' : '0');
+        const camBetween = effectiveMode === 'fullview_dials' && this._camBetween === true;
+        const key = effectiveMode + '|' + maskModeNum + '|' + featherPx + '|' + (this.crHostMask ? '1' : '0') + (camBetween ? '|cam' : '');
         if (key === this.hostConfigKey) return;
         this.hostConfigKey = key;
 
         if (wantsHost) {
             if (typeof this.cr.host === 'function') {
-                const hostOpts = maskModeNum > 0
+                const hostOpts = camBetween
+                    ? { target: 'map', x: CAM_BETWEEN.x, y: CAM_BETWEEN.y, w: CAM_BETWEEN.w, h: CAM_BETWEEN.h, shown: 1 }
+                    : maskModeNum > 0
                     ? Object.assign(this._fullviewHostRect(), { mask_mode: maskModeNum, mask_feather: featherPx })
                     : this._fullviewHostRect();
                 this.cr.host('panel', hostOpts);
@@ -1209,6 +1214,11 @@ class OverlayRenderer {
             : nativePanelReleased || rawMapMode !== 'fullview_dials' ? 'mode'
             : (this.ready && !this.crHostMask) ? 'mask'
             : '';
+        // DAW: while Turn View's camera has the window, it is a plain video (no dial cut-out: only a video marked as the
+        // hosted map gets one), so by default the window shrinks to the space between the dials
+        const tvModePre = s.turnViewMode || (s.turnViewCam === false ? 'off' : 'auto');
+        this._camBetween = Boolean(this.turnview && this.turnview.on && (s.turnViewSize || 'between') === 'between' &&
+            (tvModePre === 'always' || (tvModePre === 'auto' && !wazeOn)));
         this._syncMapHost(wantHostMode, s.mapBezelFeather || 'standard', false, panelAllowed && !isOuterOnlyMode, s.mapBezelFeatherCustomPx);
         if (this.turnview) {
             const tvMode = s.turnViewMode || (s.turnViewCam === false ? 'off' : 'auto');
